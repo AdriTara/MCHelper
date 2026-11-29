@@ -16,13 +16,12 @@ import re
 import argparse
 import pandas as pd
 import multiprocessing
-from pdf2image import convert_from_path
+# Interactive-only dependencies (opencv, pdf2image, matplotlib) are imported lazily
+# in manual_inspection(), so automatic runs (-a F) do not need them.
 from Bio import SeqIO
 from Bio.Seq import Seq
 from Bio.SeqRecord import SeqRecord
 import subprocess
-import cv2
-from matplotlib import pyplot as plt
 #import matplotlib
 #matplotlib.use('WebAgg')
 import psutil
@@ -1050,6 +1049,10 @@ def manual_inspection(genome, outputdir, te_library, seqs_to_mi, seqID_list, str
     for i in range(struc_table.shape[0]):
         if (automatic == 'M' or struc_table.at[i, "Seq_name"] in seqs_to_mi) and struc_table.at[i, "Seq_name"] in seqID_list:
             if automatic != 'F':
+                # lazy imports: only needed for interactive manual inspection
+                import cv2
+                from matplotlib import pyplot as plt
+                from pdf2image import convert_from_path
                 codings = struc_table.at[i, "coding"].replace("coding=(", " ").replace(")", "")
                 codigs = codings.split(";")
                 print("[" + str(ele_number + 1) + "/" + str(struc_table.shape[0]) + "] Seq Name: " + str(struc_table.at[i, "Seq_name"]))
